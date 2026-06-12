@@ -1,0 +1,15 @@
+services:
+  eco:
+    build: .
+    image: eco-seed-test:latest
+    container_name: eco-seed-test
+    # Host port is configurable: `ECO_PORT=9000 ./manage.sh start`
+    ports:
+      - "${ECO_PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3

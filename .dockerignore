@@ -1,0 +1,13 @@
+# Keep the build context tiny — only index.html + the 2 assets + nginx.conf
+# are ever COPYed. Everything below is irrelevant to the image.
+.git/
+.gitignore
+.dockerignore
+_archive/
+*.md
+manage.sh
+docker-compose.yml
+Dockerfile
+.DS_Store
+.playwright-mcp/
+*.png

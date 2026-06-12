@@ -5,17 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>에코 씨앗 성향 테스트</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🍅%3C/text%3E%3C/svg%3E">
+  <!-- Self-hosted subset fonts (only the glyphs this booth uses, ~78KB total).
+       Preload so the brush face is ready before first paint — no FOUT on venue Wi-Fi.
+       The jsDelivr CDN remains as a fallback source inside @font-face. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/YESMyoungjo-Bold.subset.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/YESMyoungjo-Regular.subset.woff2">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <style>
     @font-face {
       font-family: 'YesMyungjo';
-      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_13@1.0/YESMyoungjo-Regular.woff') format('woff');
+      src: url('assets/fonts/YESMyoungjo-Regular.subset.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_13@1.0/YESMyoungjo-Regular.woff') format('woff');
       font-weight: normal;
       font-display: swap;
     }
 
     @font-face {
       font-family: 'YesMyungjo';
-      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_13@1.0/YESMyoungjo-Bold.woff') format('woff');
+      src: url('assets/fonts/YESMyoungjo-Bold.subset.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_13@1.0/YESMyoungjo-Bold.woff') format('woff');
       font-weight: 700;
       font-display: swap;
     }
@@ -59,9 +67,14 @@
     }
 
     .app {
-      width: min(1080px, calc(100% - 28px));
-      margin: 0 auto;
-      padding: 14px 0 34px;
+      width: 100%;
+      margin: 0;
+      padding: 0 clamp(16px, 3vw, 48px) 24px;
+      /* Fill the whole viewport: full-bleed width + at least full height, with
+         the active screen growing to centre its content (no empty side/bottom bands). */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     .inventory-dock {
@@ -70,7 +83,7 @@
       z-index: 5;
       display: flex;
       align-items: flex-start;
-      justify-content: center;
+      justify-content: flex-end;
       flex-wrap: wrap;
       padding: 8px 4px;
       background: rgba(249, 255, 244, 0.86);
@@ -86,6 +99,9 @@
       margin-left: 10px;
     }
 
+    /* Decorative brand mark. NOT a visitor control — the admin stock screen is
+       reached only by a 2-second long-press (staff gesture), so this advertises
+       no interactivity (no pointer cursor, no hover, no text/callout selection). */
     .inventory-toggle {
       width: 88px;
       height: 72px;
@@ -94,14 +110,14 @@
       border-radius: 50%;
       background: transparent;
       box-shadow: none;
-      cursor: pointer;
+      cursor: default;
       position: relative;
       display: grid;
       place-items: center;
-    }
-
-    .inventory-toggle:hover {
-      transform: scale(1.03);
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
     }
 
     .tomato-mark {
@@ -136,8 +152,13 @@
       display: none;
     }
 
+    /* The active screen grows to fill the space left under the dock and centres
+       its content vertically; taller-than-viewport screens just scroll normally. */
     .screen.active {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1 0 auto;
       animation: popIn 220ms ease-out;
     }
 
@@ -145,7 +166,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) 300px;
       gap: 26px;
-      align-items: end;
+      align-items: center;
       padding-top: 18px;
     }
 
@@ -159,12 +180,12 @@
 
     h1 {
       margin: 0;
-      color: #ffffff;
+      /* Intentionally NOT white: the global ink override + low white-on-green
+         contrast (~1.4:1) made white unreadable. Black on --green is ~13.5:1. */
       font-size: clamp(42px, 7.4vw, 88px);
-      line-height: 1;
+      line-height: 1.05;
       letter-spacing: 0;
       word-break: keep-all;
-      white-space: nowrap;
     }
 
     .subtitle {
@@ -176,7 +197,7 @@
       box-shadow: 5px 5px 0 var(--ink);
       color: var(--ink);
       font-size: clamp(18px, 3vw, 28px);
-      font-weight: 900;
+      font-weight: 700;
     }
 
     .hero-copy {
@@ -184,14 +205,15 @@
       max-width: 680px;
       font-size: clamp(18px, 2.4vw, 28px);
       line-height: 1.45;
-      font-weight: 900;
+      font-weight: 700;
       word-break: keep-all;
       color: var(--ink);
     }
 
     .start-actions {
       display: flex;
-      gap: 12px;
+      align-items: center;
+      gap: 16px;
       margin-top: 26px;
       flex-wrap: wrap;
     }
@@ -209,13 +231,14 @@
     .big-button {
       padding: 14px 22px;
       font-size: 22px;
-      font-weight: 900;
+      font-weight: 700;
     }
 
     .small-button {
-      padding: 8px 12px;
-      font-size: 14px;
-      font-weight: 900;
+      min-height: 44px;
+      padding: 9px 14px;
+      font-size: 16px;
+      font-weight: 700;
     }
 
     .big-button:hover,
@@ -231,6 +254,15 @@
     .small-button:active {
       transform: translate(5px, 5px);
       box-shadow: 0 0 0 var(--ink);
+    }
+
+    /* Keyboard / switch-access focus ring (booth accessibility).
+       :focus-visible keeps touch taps from showing a lingering ring. */
+    .big-button:focus-visible,
+    .answer:focus-visible,
+    .small-button:focus-visible {
+      outline: 4px solid var(--blue);
+      outline-offset: 3px;
     }
 
     .character-stage {
@@ -271,7 +303,7 @@
 
     .quiz-label {
       font-size: 17px;
-      font-weight: 900;
+      font-weight: 700;
     }
 
     .progress {
@@ -302,7 +334,7 @@
       background: var(--yellow);
       box-shadow: 5px 5px 0 var(--ink);
       font-size: 20px;
-      font-weight: 900;
+      font-weight: 700;
     }
 
     h2 {
@@ -323,7 +355,7 @@
       padding: 14px 16px;
       text-align: left;
       font-size: clamp(16px, 2.2vw, 22px);
-      font-weight: 900;
+      font-weight: 700;
       line-height: 1.25;
       word-break: keep-all;
     }
@@ -334,17 +366,20 @@
       padding: 16px 20px;
       border: 5px solid var(--ink);
       background: var(--tomato);
-      color: #ffffff;
-      box-shadow: 6px 6px 0 var(--ink);
+      /* Exempt from the global ink override: designed as white-on-red with an
+         ink outline. Without !important it collapsed to black-on-red (unreadable). */
+      color: #ffffff !important;
+      box-shadow: 5px 5px 0 var(--ink);
       font-size: clamp(22px, 4vw, 38px);
-      font-weight: 900;
+      font-weight: 700;
       -webkit-text-stroke: 1px var(--ink);
+      paint-order: stroke fill;
     }
 
     .result-shell {
       display: grid;
       grid-template-columns: 0.85fr 1.15fr;
-      min-height: 560px;
+      min-height: 480px;
     }
 
     .result-visual {
@@ -352,6 +387,7 @@
       display: grid;
       place-items: center;
       min-height: 420px;
+      padding: clamp(24px, 6vh, 64px);
       border-right: 4px solid var(--ink);
       background:
         radial-gradient(circle, #ffffff 0 4px, transparent 5px 100%) 0 0 / 22px 22px,
@@ -359,17 +395,18 @@
     }
 
     .result-seed {
-      width: min(280px, 70%);
+      width: min(340px, 78%);
       aspect-ratio: 1;
       display: grid;
       place-items: center;
       border: 5px solid var(--ink);
       border-radius: 50%;
       background: var(--paper);
-      box-shadow: 10px 10px 0 var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
       font-size: clamp(82px, 14vw, 132px);
       line-height: 1;
+      animation: seedPop 280ms ease-out;
     }
 
     .inventory-page {
@@ -382,7 +419,8 @@
     }
 
     .inventory-page h2 {
-      color: var(--green);
+      /* Exempt: black fill on --night is ~1.2:1 (invisible); green is ~9.9:1. */
+      color: var(--green) !important;
       text-shadow: 3px 3px 0 #0f6e2d;
       margin-bottom: 18px;
     }
@@ -400,7 +438,7 @@
       color: var(--ink);
       box-shadow: 4px 4px 0 var(--green);
       padding: 12px;
-      font-weight: 900;
+      font-weight: 700;
     }
 
     .result-card {
@@ -414,7 +452,7 @@
       border: 3px solid var(--ink);
       background: var(--yellow);
       box-shadow: 4px 4px 0 var(--ink);
-      font-weight: 900;
+      font-weight: 700;
       margin-bottom: 16px;
     }
 
@@ -428,36 +466,49 @@
          black and the shadow visually overlaps the letters. */
       color: #ffffff !important;
       text-shadow: 3px 3px 0 var(--ink);
+      /* Stroke under fill so the brush strokes aren't eroded from outside —
+         keeps the outlined title crisp on every type color's card. */
+      paint-order: stroke fill;
     }
 
     .result-card p {
       margin: 0 0 18px;
       font-size: clamp(17px, 2.2vw, 23px);
       line-height: 1.55;
-      font-weight: 800;
+      /* Longest copy in the app — regular weight reads far better in a myeongjo
+         face than the synthesized heavy weight it had before. */
+      font-weight: 400;
       word-break: keep-all;
     }
 
     .meta-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 18px 0;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    /* A lone third meta box spans the full row instead of leaving a ragged gap. */
+    .meta-grid .meta:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
 
     .meta {
       border: 3px solid var(--ink);
       background: #ffffff;
       padding: 10px;
-      font-weight: 900;
+      font-weight: 700;
       box-shadow: 4px 4px 0 var(--ink);
+      word-break: keep-all;
     }
 
     .meta b {
       display: block;
       margin-bottom: 5px;
-      font-size: 13px;
-      color: #4d4d4d;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      /* Exempt: restores the muted label vs. bold value hierarchy. */
+      color: #4d4d4d !important;
     }
 
     .activity-list {
@@ -472,7 +523,8 @@
       border-left: 8px solid var(--type-color, var(--green));
       padding: 8px 10px;
       background: #ffffff;
-      font-weight: 900;
+      font-weight: 700;
+      word-break: keep-all;
     }
 
     .sold-out {
@@ -481,8 +533,9 @@
       background: var(--yellow);
       box-shadow: var(--shadow);
       font-size: 22px;
-      font-weight: 900;
+      font-weight: 700;
       line-height: 1.4;
+      word-break: keep-all;
     }
 
     @keyframes popIn {
@@ -497,16 +550,38 @@
       }
     }
 
+    @keyframes seedPop {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
     @media (max-width: 820px) {
       .hero,
       .result-shell {
         grid-template-columns: 1fr;
       }
 
+      /* Stacked layout: don't force the tall min-height meant for the 2-col frame. */
+      .hero {
+        min-height: auto;
+        align-items: stretch;
+      }
+
       .result-visual {
         border-right: 0;
         border-bottom: 4px solid var(--ink);
-        min-height: 320px;
+        min-height: 260px;
+      }
+
+      .result-seed {
+        width: min(220px, 60%);
       }
 
       .character-stage {
@@ -548,14 +623,29 @@
         background: var(--paper);
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen.active,
+      .result-seed {
+        animation: none;
+      }
+
+      .progress span,
+      .big-button,
+      .answer,
+      .small-button {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="app">
-    <div class="inventory-dock" id="inventoryDock" aria-live="polite">
-      <button class="inventory-toggle" id="inventoryToggle" type="button" aria-label="재고 화면으로 이동">
-        <span class="tomato-mark" aria-hidden="true"><img src="tomato-mark.jpg" alt=""></span>
-      </button>
+    <div class="inventory-dock" id="inventoryDock">
+      <!-- Decorative mark. Admin stock screen opens only on a 2s long-press. -->
+      <span class="inventory-toggle" id="inventoryToggle" aria-hidden="true">
+        <span class="tomato-mark"><img src="tomato-mark.jpg" alt=""></span>
+      </span>
     </div>
 
     <section class="screen active" id="startScreen">
@@ -579,7 +669,7 @@
     <section class="screen" id="quizScreen">
       <div class="quiz-shell">
         <div class="quiz-top">
-          <div class="quiz-label" id="quizStep">Q1 / 6</div>
+          <div class="quiz-label" id="quizStep" role="status" aria-live="polite">Q1 / 6</div>
           <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
         </div>
         <div class="question-area">
@@ -791,6 +881,19 @@
     let scores = {};
     let tiedTypes = [];
 
+    // Debounce rapid double-taps: on a touch kiosk a single fast double-tap can
+    // fire two clicks before the screen re-renders, landing the second on the
+    // next question's button — double-counting a choice and mis-decrementing
+    // stock. A ~300ms gate is far below human read-and-answer time, so it never
+    // blocks a genuine answer but absorbs the accidental second tap.
+    let tapLockUntil = 0;
+    function tapAllowed() {
+      const now = Date.now();
+      if (now < tapLockUntil) return false;
+      tapLockUntil = now + 300;
+      return true;
+    }
+
     const screens = {
       start: document.querySelector("#startScreen"),
       quiz: document.querySelector("#quizScreen"),
@@ -885,6 +988,7 @@
     }
 
     function chooseAnswer(type) {
+      if (!tapAllowed()) return;
       scores[type] += 1;
       currentQuestion += 1;
 
@@ -917,6 +1021,7 @@
         button.type = "button";
         button.textContent = types[type].hidden;
         button.addEventListener("click", () => {
+          if (!tapAllowed()) return;
           // Make the chosen type the unambiguous winner so the sold-out
           // fallback (which sorts by score) still respects this pick.
           scores[type] += 1;
@@ -991,10 +1096,33 @@
       showScreen("result");
     }
 
-    document.querySelector("#inventoryToggle").addEventListener("click", () => {
-      renderStatus();
-      showScreen("inventory");
-    });
+    // Admin-only entry to the stock screen: press and hold the tomato for 2s.
+    // A normal tap does nothing, so visitors never reach the inventory/reset UI.
+    const inventoryToggle = document.querySelector("#inventoryToggle");
+    const LONG_PRESS_MS = 2000;
+    let longPressTimer = null;
+
+    function beginLongPress() {
+      cancelLongPress();
+      longPressTimer = setTimeout(() => {
+        longPressTimer = null;
+        renderStatus();
+        showScreen("inventory");
+      }, LONG_PRESS_MS);
+    }
+
+    function cancelLongPress() {
+      if (longPressTimer !== null) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    }
+
+    inventoryToggle.addEventListener("pointerdown", beginLongPress);
+    inventoryToggle.addEventListener("pointerup", cancelLongPress);
+    inventoryToggle.addEventListener("pointerleave", cancelLongPress);
+    inventoryToggle.addEventListener("pointercancel", cancelLongPress);
+    inventoryToggle.addEventListener("contextmenu", (event) => event.preventDefault());
 
     document.querySelector("#inventoryHomeButton").addEventListener("click", () => {
       showScreen("start");
