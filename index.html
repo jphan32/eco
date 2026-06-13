@@ -1031,8 +1031,7 @@
       });
     }
 
-    function getAvailableType(preferredType) {
-      const inventory = getInventory();
+    function getAvailableType(preferredType, inventory = getInventory()) {
       if (inventory[preferredType] > 0) return preferredType;
 
       const bestAvailable = typeOrder
@@ -1044,7 +1043,7 @@
 
     function showResult(preferredType) {
       const inventory = getInventory();
-      const finalType = getAvailableType(preferredType);
+      const finalType = getAvailableType(preferredType, inventory);
 
       if (!finalType) {
         els.resultMount.innerHTML = `
